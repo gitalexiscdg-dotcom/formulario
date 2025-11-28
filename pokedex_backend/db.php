@@ -2,10 +2,10 @@
 // db.php - conexión a la base de datos
 header('Content-Type: application/json; charset=utf-8');
 
-$DB_HOST = '127.0.0.1';
-$DB_NAME = 'pokedex';
-$DB_USER = 'root';
-$DB_PASS = '';
+$DB_HOST = 'sql300.infinityfree.com';
+$DB_NAME = 'if0_40539675_pokedex';
+$DB_USER = 'if0_40539675';
+$DB_PASS = 'LTQsWDkDyXtVq';
 
 try {
     $pdo = new PDO("mysql:host=$DB_HOST;dbname=$DB_NAME;charset=utf8", $DB_USER, $DB_PASS, [

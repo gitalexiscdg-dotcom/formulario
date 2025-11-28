@@ -4,12 +4,12 @@ import axios from 'axios';
 const ENV_BASE_RAW = typeof process !== 'undefined' && process.env && process.env.REACT_APP_API_BASE ? process.env.REACT_APP_API_BASE : null;
 
 // Candidate bases (frontend will attempt to detect correct backend location)
-// Prefer the path under the project folder and also allow same-origin fallbacks
+// Candidate bases (frontend will attempt to detect correct backend location)
 const CANDIDATES = [
-  'http://localhost/formulario/pokedex_backend',
-  'http://localhost/pokedex_backend',
-  typeof window !== 'undefined' ? `${window.location.protocol}//${window.location.hostname}/formulario/pokedex_backend` : null,
+  'https://pokemonalexs.42web.io/pokedex_backend',
+  'https://pokemonalexs.42web.io/formulario/pokedex_backend',
   typeof window !== 'undefined' ? `${window.location.protocol}//${window.location.hostname}/pokedex_backend` : null,
+  typeof window !== 'undefined' ? `${window.location.protocol}//${window.location.hostname}/formulario/pokedex_backend` : null,
 ].filter(Boolean);
 
 let cachedBase = null;
