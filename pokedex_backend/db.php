@@ -2,10 +2,10 @@
 // db.php - conexión a la base de datos
 header('Content-Type: application/json; charset=utf-8');
 
-$DB_HOST = 'sql100.infinityfree.com';
-$DB_NAME = 'if0_40500660_pokedex';
-$DB_USER = 'if0_40500660';
-$DB_PASS = 'TU_VPANEL_PASSWORD';
+$DB_HOST = '127.0.0.1';
+$DB_NAME = 'pokedex';
+$DB_USER = 'root';
+$DB_PASS = '';
 
 try {
     $pdo = new PDO("mysql:host=$DB_HOST;dbname=$DB_NAME;charset=utf8", $DB_USER, $DB_PASS, [
@@ -18,4 +18,5 @@ try {
     exit;
 }
 
-define('REACT_APP_API_BASE', 'https://pokedex.42web.io/pokedex_backend');
+// NOTE: Local development uses XAMPP MySQL (root with empty password).
+// Remove or override these values when deploying to production.

@@ -4,11 +4,12 @@ import axios from 'axios';
 const ENV_BASE_RAW = typeof process !== 'undefined' && process.env && process.env.REACT_APP_API_BASE ? process.env.REACT_APP_API_BASE : null;
 
 // Candidate bases (frontend will attempt to detect correct backend location)
+// Prefer the path under the project folder and also allow same-origin fallbacks
 const CANDIDATES = [
-  'http://localhost/pokedex_backend',
   'http://localhost/formulario/pokedex_backend',
-  typeof window !== 'undefined' ? `${window.location.origin}/pokedex_backend` : null,
-  typeof window !== 'undefined' ? `${window.location.origin}/formulario/pokedex_backend` : null,
+  'http://localhost/pokedex_backend',
+  typeof window !== 'undefined' ? `${window.location.protocol}//${window.location.hostname}/formulario/pokedex_backend` : null,
+  typeof window !== 'undefined' ? `${window.location.protocol}//${window.location.hostname}/pokedex_backend` : null,
 ].filter(Boolean);
 
 let cachedBase = null;
@@ -40,7 +41,12 @@ async function findWorkingBase() {
       // try next
     }
   }
-  cachedBase = CANDIDATES[0];
+  // If none of the candidates responded, fall back to the same-host /formulario path
+  if (typeof window !== 'undefined') {
+    cachedBase = `${window.location.protocol}//${window.location.hostname}/formulario/pokedex_backend`;
+  } else {
+    cachedBase = CANDIDATES[0];
+  }
   return cachedBase;
 }
 

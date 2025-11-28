@@ -9,5 +9,8 @@ CREATE TABLE IF NOT EXISTS pokemons (
   habilidad VARCHAR(255),
   descripcion TEXT,
   imagen VARCHAR(255),
+  colorFondo VARCHAR(30) DEFAULT NULL,
+  colorTexto VARCHAR(30) DEFAULT NULL,
+  colorBorde VARCHAR(30) DEFAULT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';  // Importamos React y los hooks necesarios
-import { uploadsUrl } from '../services/api';
+import React, { useState, useEffect } from 'react';
+import { uploadsUrl, updatePokemon } from '../services/api';
 
 export default function PokemonCard({ pokemon = null, onSave = null }) {  // Componente principal que recibe props
   const [nombre, setNombre] = useState('Pikachu');  // Estado para el nombre del Pokémon
@@ -10,6 +10,7 @@ export default function PokemonCard({ pokemon = null, onSave = null }) {  // Com
   const [colorTexto, setColorTexto] = useState('#ffb300');  // Estado para color del texto
   const [colorBorde, setColorBorde] = useState('#ffb300');  // Estado para color del borde
   const [imagenUrl, setImagenUrl] = useState(null);  // Estado para la imagen
+  const [selectedFile, setSelectedFile] = useState(null); // archivo seleccionado para subir
   const [isEditing, setIsEditing] = useState(false);  // Estado para activar/desactivar modo edición
 
   useEffect(() => {  // Se ejecuta cuando cambia el prop 'pokemon'
@@ -70,6 +71,7 @@ export default function PokemonCard({ pokemon = null, onSave = null }) {  // Com
       if (!pokemon) saveLocal({ imagenUrl: reader.result });  // Guardamos local si no es de BD
     };
     reader.readAsDataURL(file);  // Leemos la imagen como base64
+    setSelectedFile(file);
   };
 
   const handleSave = () => {  // Función guardar cambios
@@ -78,21 +80,50 @@ export default function PokemonCard({ pokemon = null, onSave = null }) {  // Com
       setIsEditing(false);  // Salimos de edición
       return;
     }
-
-    const updated = {  // Creamos objeto actualizado con datos del form
-      ...pokemon,
-      nombre,
-      tipo,
-      habilidad,
-      descripcion,
-      imagen: imagenUrl || pokemon.imagen,
-      colorFondo,
-      colorTexto,
-      colorBorde,
+    // Build payload
+    const hasNewFile = !!selectedFile;
+    const sendUpdate = async () => {
+      try {
+        if (hasNewFile) {
+          const fd = new FormData();
+          fd.append('id', pokemon.id);
+          fd.append('nombre', nombre);
+          fd.append('tipo', tipo);
+          fd.append('habilidad', habilidad);
+          fd.append('descripcion', descripcion);
+          fd.append('colorFondo', colorFondo);
+          fd.append('colorTexto', colorTexto);
+          fd.append('colorBorde', colorBorde);
+          fd.append('imagen', selectedFile);
+          const res = await updatePokemon(fd);
+          if (res && res.success && res.pokemon) {
+            if (onSave) onSave(res.pokemon);
+          }
+        } else {
+          // send JSON object
+          const obj = {
+            id: pokemon.id,
+            nombre,
+            tipo,
+            habilidad,
+            descripcion,
+            colorFondo,
+            colorTexto,
+            colorBorde,
+          };
+          const res = await updatePokemon(obj);
+          if (res && res.success && res.pokemon) {
+            if (onSave) onSave(res.pokemon);
+          }
+        }
+      } catch (e) {
+        console.error('Error actualizando pokemon', e);
+      } finally {
+        setIsEditing(false);
+      }
     };
 
-    if (onSave) onSave(updated);  // Mandamos a guardar en BD si existe la función
-    setIsEditing(false);  // Cerramos edición
+    sendUpdate();
   };
 
   const handleRemoveImage = () => {  // Función para eliminar imagen
